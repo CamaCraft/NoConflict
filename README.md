@@ -2,6 +2,8 @@
 
 This mod completely eliminates the age-old problem of keybind conflicts in Minecraft. Instead of forcing players to figure the best configuration for hundreds of keybinds in every single modpack, No Conflict takes over, and allows hot-swapping between keybinds!
 
+**Requires:** Minecraft 1.20.1, Forge 47.4+, Camafy 0.1.0+. Client side only: servers don't need it.
+
 # How It Works
 When you bind multiple actions to the same key, No Conflict intercepts the key press. Instead of triggering all the conflicting actions simultaneously (or none at all), holding the key down smoothly opens a sleek, customizable **Radial Menu**. This menu dynamically displays all the actions you have bound to that specific key.
 
@@ -39,10 +41,12 @@ The mod is highly configurable via the `noconflict-client.toml` file located in 
 - `f3RadialMenu` (Default: `true`): Whether holding the F3 key should open a special radial menu type with debug actions.
 - `holdTime` (Default: `200`): The time in milliseconds a key must be held down to open the radial menu when in tap mode. If pressed quickly, it triggers the action.
 - `doubleTapTime` (Default: `300`): The maximum time in milliseconds between two taps to register as a double-tap. Required to open the menu when an action is set to Hold mode.
+- `triggerOnSelection` (Default: `true`): Selecting an action on the radial menu also triggers it once the menu closes.
 - `defaultTapBehavior` (Default: `DO_NOTHING`): What should happen when a conflicted key is tapped but no selection has been made for it (`DO_NOTHING` or `TRIGGER_ALL`).
 
 ## Filters & Defaults
 - `ignoredCategories` (Default: `["key.categories.movement"]`): A list of keybind categories to ignore. Keys with an action in these categories are handled by the game normally and never open a radial menu.
+- `abandonedKeys` (Default: `["key.mouse.left", "key.mouse.right"]`): Physical keys No Conflict ignores completely (many mods already handle click conflicts themselves).
 - `ignoredKeybinds` (Default: `["key.attack", "key.use"]`): Specific keybind names to ignore conflicts for (like left/right click).
 - `ignoredConflictBehavior` (Default: `KEEP_BOUND`): What to do with keybinds that share a key with an ignored keybind. `KEEP_BOUND` leaves them bound so both actions trigger natively — many mods overlay movement keys on purpose (e.g. Grappling Hook's climb on Sneak) and only act in context. `UNBIND` unbinds them to prevent double-triggering.
 - `defaultSelections`: A list to manually define default selections for conflicts when the game loads. Format: `trigger_key:mode:keybind_name`. Example: `key.keyboard.1:tap:key.hotbar.1`.
@@ -51,6 +55,8 @@ Selections you make on the radial menu are saved automatically to `config/noconf
 
 ## Radial Menu Settings
 - `radius` (Default: `80`): The base distance from the center for the options in the radial menu.
+- `paginationEnabled` (Default: `true`): Split a crowded radial menu into pages; scroll the mouse wheel to switch.
+- `itemsPerPage` (Default: `8`, 2 to 24): Actions per page.
 - `backgroundOpacity` (Default: `0.5`): The darkness of the screen when the menu is open (0.0 to 1.0).
 - `allowGuiOverlay` (Default: `false`): Whether the radial menu is allowed to open on top of other GUIs (like the Inventory).
 - `guiOverlayBlacklist`: Screens where the radial menu is explicitly forbidden from opening.
@@ -82,7 +88,7 @@ All commands are client-side:
 
 # Known Limitations
 
-These follow from the unbind-and-intercept design and are worth knowing about:
+These follow from routing presses to one action per key, and are worth knowing about:
 
 - **Mods that poll `isDown()` in a tick handler** observe a *tap* as exactly one tick of the key being down (the replayed press is held until the end of that tick). For "while held" style keybinds (charging, clinging, sprint-like abilities), enable **Hold mode** for them on the radial menu — then they mirror the physical key for the whole press and behave natively.
 - **Mods that read raw GLFW state** (`InputConstants.isKeyDown` on their key) or compare a raw key code with their keybind's key themselves (instead of asking the keybind with `matches`) bypass No Conflict and still trigger alongside your selection, on the physical press and on each tap No Conflict replays on that key. Add such keybinds to `ignoredKeybinds`.
