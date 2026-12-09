@@ -3,9 +3,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-10-12
 
-### Changed (0.4.0: nothing is unbound any more)
+### Changed (nothing is unbound any more)
 - **A keybind No Conflict manages keeps its key; presses are routed instead.** VMod's toolgun has an options keybind; selected in No Conflict and pressed, it opened nothing and still read 'Not Bound'. No Conflict used to unbind every keybind on a conflicted key (`setKey(UNKNOWN)`) and deliver a selection by binding it for a moment, bumping its click count and posting a synthetic `InputEvent.Key`. That reached mods that poll their keybind (`consumeClick`, `isDown`) but not the many that listen to raw key events and ask their keybind `matches(key, scancode)`: VMod checks its toolgun menu key that way in a mixin at the head of `KeyboardHandler.keyPress`, which a Forge event never reaches, and its HUD (like any mod showing its key) read the unbound key: "Not Bound". Now (`client/KeyRouting`, `mixin/KeyMappingMixin`):
   - every keybind keeps its real key, so every mod shows it and every keybind screen (vanilla, Controlling, a mod's own) shows and edits the real bindings; nothing is unbound before `options.txt` is saved and bound again after (the `Options.save` mixin is gone), and keys rebound anywhere (another controls screen, a mod at runtime) are picked up the next tick;
   - a keybind No Conflict manages answers to its key (`matches`, `matchesMouse`, Forge's `isActiveAndMatches`, and through it which keybinds vanilla's `KeyMapping.click` / `set` reach) only while the key is routed to it;
@@ -16,7 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Controllable (in the CamaCraft pack) already overwrites `KeyMapping.isActiveAndMatches`, so Mixin skips No Conflict's override there (a warning in the log); vanilla's own dispatch is filtered at Forge's `KeyMappingLookup.getAll` (`mixin/KeyMappingLookupMixin`) either way. Found in the pack harness: before it, a tap meant for VMod's toolgun menu also held the player list down for two ticks.
 - Pack harness `grav_nc_keys` (VMod's toolgun menu and the player list both on Tab, the toolgun in hand, events fed through vanilla's keyboard handler): with 0.3.12 both keybinds read `key.keyboard.unknown`, the toolgun menu's key shows "Not Bound" and a tap with it selected opens nothing (the symptom above); with 0.4.0 it shows "Tab", a tap opens VMod's toolgun menu with the player list never down, a tap with the player list selected holds it for one tick and opens no menu, the list held as the hold selection is down from the hold time until the release (18 of 20 ticks) and not after, and Tab held with nothing selected opens the radial menu.
 
+### Changed (2026-11-05, in the jar built 2026-11-15)
+- Licence: GPL-3.0, in the metadata and in `LICENSE.txt` (the metadata said MIT and the file was Forge's placeholder).
+
+## [0.3.12] - 2026-09-29
+
 ### Added
+- Runs on Camafy, the shared CamaCraft library, which is now required on the client (`[0.1.0,0.2)`; Forge 47.4 or later). No Conflict registers its routing with Camafy's key resolvers (`noconflict:routing`), so Camafy's key names follow it.
 - Public API for other mods: `net.camacraft.noconflict.api.NoConflictApi` exposes
   `isManaged(KeyMapping)`, `getPhysicalKey(KeyMapping)`, `getTapSelection(Key)` and
   `getHoldSelection(Key)` so HUD/keybind mods (e.g. Binders) can display the real

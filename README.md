@@ -26,15 +26,15 @@ Keybinds in `ignoredCategories` (movement by default), the keys in `abandonedKey
 
 ## Configuration
 
-`config/noconflict-client.toml` (each key has a comment in the file):
+`config/noconflict-client.toml`, by section (each key has a comment in the file):
 
 | Section | Keys |
 | --- | --- |
-| General | `f3RadialMenu` (true), `holdTime` (200 ms), `doubleTapTime` (300 ms), `triggerOnSelection` (true), `defaultTapBehavior` (`DO_NOTHING` or `TRIGGER_ALL` for a conflicted key with no selection) |
-| Filters and defaults | `ignoredCategories` (`["key.categories.movement"]`), `abandonedKeys` (`["key.mouse.left", "key.mouse.right"]`), `ignoredKeybinds` (`["key.attack", "key.use"]`), `ignoredConflictBehavior` (`KEEP_BOUND`), `defaultSelections` (`trigger_key:mode:keybind`, e.g. `key.keyboard.1:tap:key.hotbar.1`; the saved selections win over it) |
-| Radial menu | `radius` (80), `paginationEnabled` (true), `itemsPerPage` (8), `backgroundOpacity` (0.5), `allowGuiOverlay` (false: the menu over other screens), `guiOverlayBlacklist` |
-| Visuals (ARGB hex) | `textScale`, `animationSpeed`, `separatorColor`, `regularItemColor`, `hoveredItemColor`, `selectedItemColor`, `selectedHoveredItemColor`, `holdIndicatorColor` |
-| Audio | `toggleSound` (true), `toggleVolume` (0.5) |
+| `General` | `f3RadialMenu` (true), `holdTime` (200 ms), `doubleTapTime` (300 ms), `triggerOnSelection` (true), `defaultTapBehavior` (`DO_NOTHING` or `TRIGGER_ALL` for a conflicted key with no selection) |
+| `Filters & Defaults` | `ignoredCategories` (`["key.categories.movement"]`), `abandonedKeys` (`["key.mouse.left", "key.mouse.right"]`), `ignoredKeybinds` (`["key.attack", "key.use"]`), `ignoredConflictBehavior` (`KEEP_BOUND`), `defaultSelections` (`trigger_key:mode:keybind`, e.g. `key.keyboard.1:tap:key.hotbar.1`; the saved selections win over it) |
+| `Radial Menu` | `radius` (80), `paginationEnabled` (true), `itemsPerPage` (8), `allowGuiOverlay` (false: the menu over other screens), `guiOverlayBlacklist` |
+| `Radial Menu Visuals` | `backgroundOpacity` (0.5), `textScale` (1.0), `animationSpeed` (7.0); the colours as ARGB hex without `#` (`separatorColor` `44FFFFFF`): `separatorColor`, `regularItemColor`, `hoveredItemColor`, `selectedItemColor`, `selectedHoveredItemColor`, `holdIndicatorColor` |
+| `Radial Menu Audio` | `toggleSound` (true), `toggleVolume` (0.5) |
 
 ## Commands
 
