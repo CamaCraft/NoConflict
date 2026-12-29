@@ -15,7 +15,7 @@ import java.util.List;
  * Forge's {@code KeyMappingLookup.getAll}: the mappings a key press reaches, for vanilla's {@code KeyMapping.click}
  * and {@code set}. Mappings the key isn't routed to are taken out ({@link KeyRouting}). {@code KeyMappingMixin}'s
  * {@code isActiveAndMatches} does the same, but another mod may already own that method (Controllable overwrites it,
- * and Mixin then skips ours: in the owner's pack a tap meant for VMod's toolgun menu also held the player list down),
+ * and Mixin then skips ours, so a tap meant for VMod's toolgun menu also held the player list down),
  * so vanilla's own dispatch is filtered here, where nothing else competes.
  */
 @Mixin(value = KeyMappingLookup.class, remap = false)

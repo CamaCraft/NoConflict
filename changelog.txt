@@ -1,84 +1,24 @@
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to No Conflict.
 
 ## [0.4.0] - 2026-10-12
 
-### Changed (nothing is unbound any more)
-- **A keybind No Conflict manages keeps its key; presses are routed instead.** VMod's toolgun has an options keybind; selected in No Conflict and pressed, it opened nothing and still read 'Not Bound'. No Conflict used to unbind every keybind on a conflicted key (`setKey(UNKNOWN)`) and deliver a selection by binding it for a moment, bumping its click count and posting a synthetic `InputEvent.Key`. That reached mods that poll their keybind (`consumeClick`, `isDown`) but not the many that listen to raw key events and ask their keybind `matches(key, scancode)`: VMod checks its toolgun menu key that way in a mixin at the head of `KeyboardHandler.keyPress`, which a Forge event never reaches, and its HUD (like any mod showing its key) read the unbound key: "Not Bound". Now (`client/KeyRouting`, `mixin/KeyMappingMixin`):
-  - every keybind keeps its real key, so every mod shows it and every keybind screen (vanilla, Controlling, a mod's own) shows and edits the real bindings; nothing is unbound before `options.txt` is saved and bound again after (the `Options.save` mixin is gone), and keys rebound anywhere (another controls screen, a mod at runtime) are picked up the next tick;
-  - a keybind No Conflict manages answers to its key (`matches`, `matchesMouse`, Forge's `isActiveAndMatches`, and through it which keybinds vanilla's `KeyMapping.click` / `set` reach) only while the key is routed to it;
-  - a tap is delivered by replaying the physical press through vanilla's own keyboard (or mouse) handler with the key routed to the tap selection, and its release at the end of the tick: every listener sees one ordinary press with the real key code, scancode and modifiers; nothing else on the key sees it. A hold is routed once the key has been held for `holdTime` (the missed press replayed), or at once for a keybind selected for both. Inside a screen a press goes straight to the tap selection;
-  - Esc, F1, F3 and F4, which vanilla acts on by key code, get their selection directly instead of a replay (it would pause or hide the HUD twice).
-- `NoConflictApi.getPhysicalKey` returns the keybind's own key (null only when it is really unbound); `isManaged` is answered from the routing table. Camafy 0.1.36 asks No Conflict first when showing a key, so Binders' overlay still shows "Hold X" and "X (menu)".
-- `ignoredConflictBehavior = UNBIND` silences those keybinds (nothing reaches them) instead of unbinding them.
-- Controllable (in the CamaCraft pack) already overwrites `KeyMapping.isActiveAndMatches`, so Mixin skips No Conflict's override there (a warning in the log); vanilla's own dispatch is filtered at Forge's `KeyMappingLookup.getAll` (`mixin/KeyMappingLookupMixin`) either way. Found in the pack harness: before it, a tap meant for VMod's toolgun menu also held the player list down for two ticks.
-- Pack harness `grav_nc_keys` (VMod's toolgun menu and the player list both on Tab, the toolgun in hand, events fed through vanilla's keyboard handler): with 0.3.12 both keybinds read `key.keyboard.unknown`, the toolgun menu's key shows "Not Bound" and a tap with it selected opens nothing (the symptom above); with 0.4.0 it shows "Tab", a tap opens VMod's toolgun menu with the player list never down, a tap with the player list selected holds it for one tick and opens no menu, the list held as the hold selection is down from the hold time until the release (18 of 20 ticks) and not after, and Tab held with nothing selected opens the radial menu.
-
-### Changed (2026-11-05, in the jar built 2026-11-15)
-- Licence: GPL-3.0, in the metadata and in `LICENSE.txt` (the metadata said MIT and the file was Forge's placeholder).
+### Changed
+- Keybinds are never unbound any more. A press goes to the action you chose, and the other actions on that key ignore it.
+- Other mods and every controls screen show the real keys. VMod's toolgun menu opens again.
+- `ignoredConflictBehavior = UNBIND` silences keybinds instead of unbinding them.
+- The license is now GPL-3.0 instead of MIT.
 
 ## [0.3.12] - 2026-09-29
 
 ### Added
-- Runs on Camafy, the shared CamaCraft library, which is now required on the client (`[0.1.0,0.2)`; Forge 47.4 or later). No Conflict registers its routing with Camafy's key resolvers (`noconflict:routing`), so Camafy's key names follow it.
-- Public API for other mods: `net.camacraft.noconflict.api.NoConflictApi` exposes
-  `isManaged(KeyMapping)`, `getPhysicalKey(KeyMapping)`, `getTapSelection(Key)` and
-  `getHoldSelection(Key)` so HUD/keybind mods (e.g. Binders) can display the real
-  physical key and routing of a conflicted keybind instead of "Not Bound".
-- Radial menu selections now persist across game restarts (config/noconflict-selections.json).
-- `/noconflict clear [key]` client command to clear all selections or a single key's selection.
-- A hold selection that differs from the tap selection now activates on long-press (the radial
-  menu is reached via double-tap-and-hold, same as when hold and tap match).
-- English localization file; all user-facing strings are now translatable.
-- Runtime rebinds by other mods are now detected and adopted instead of being stomped every tick.
-- Keybinds silently unbound because they conflict with an ignored keybind are now logged.
-
-### Fixed
-- Keybinds sharing a key with an ignored keybind (e.g. Grappling Hook's climb/slow/detach on
-  Sneak and Jump) were silently unbound, making those mod features unusable. They are now left
-  natively bound by default so both actions trigger, exactly as without No Conflict; the old
-  behavior is available via the new `ignoredConflictBehavior = UNBIND` config option.
-- Synthetic taps were invisible to mods that poll KeyMapping#isDown() in a tick handler (e.g.
-  Wall Jump's cling/jump key): the down/up pulse happened between ticks. The synthetic press is
-  now held until the end of the next full game tick, so polling mods see the tap.
-- Every key/mouse press was processed twice (mixin + Forge input event), causing double
-  activations for hold-mode keybinds. Input now flows through a single entry point.
-- A quick tap on a hold-mode key fired the action on press AND again on release.
-- Unbinding a conflicted key in the Controls screen was silently undone on close.
-- ESC in the radial menu now returns to the parent screen instead of closing everything.
-- The radial menu no longer overlays server-backed container screens (chests etc.), which
-  desynced the container; the player inventory still works.
-- The radial menu overlay now keeps the hidden parent screen laid out after window resizes.
-- Synthetic input events now carry a proper PRESS+RELEASE pair with real modifiers, and mouse
-  trigger keys post mouse events instead of bogus keyboard events.
-- Mouse trigger keys are no longer fed to Screen#keyPressed as fake keyboard codes.
-- Frame Time Graph (F3+Alt) now toggles instead of only turning on.
-- "Show Debug Profiler (Q)" relabeled to "Show F3 Help (Q)" (what F3+Q actually does);
-  "Gamemode Switcher (F4)" relabeled to "Toggle Creative/Survival (F4)" (what it actually does).
-- F3 action reflection now uses ObfuscationReflectionHelper on KeyboardHandler.class and logs
-  when it fails instead of silently doing nothing.
-- Keybinds bound with different explicit Forge key modifiers (e.g. B vs SHIFT+B) are no longer
-  treated as conflicting.
-- `/noconflict` is now a client command (it referenced client-only classes and could crash a
-  dedicated server when executed).
-- The F3 radial menu no longer registers ghost KeyMappings in vanilla's static keybind maps.
-- Dead code removed: unused isSimulatingF3 guard, empty mod-lifecycle handlers, redundant
-  double initialization, no-op mixinConfigs line in mods.toml, redundant access transformer.
-- F3+key debug combos (vanilla's, and other mods' such as Full Stop's F3+V) no longer also tap
-  or hold the key's routed keybind, and no longer let the held F3 open its radial menu.
-- Keybinds unbound under `ignoredConflictBehavior = UNBIND` (and ones the user unbound) are no
-  longer reported to Camafy as reachable from the radial menu, so overlays such as Binders show
-  them as "Not Bound" instead of "X (menu)".
+- Your choices are saved between sessions, and `/noconflict clear` forgets them. Pressing and holding a key can run different actions.
+- API for other mods: `NoConflictApi`.
 
 ### Changed
-- Config: `defaultHoldBehavior` renamed to `defaultTapBehavior` (it governs tap behavior);
-  existing configs will regenerate this entry with the default value.
-- Config: `holdTime` minimum raised from 0 to 50 ms (0 made tapping impossible).
-- Config: color options now validate their hex format at load time.
-- mods.toml: added displayTest="IGNORE_ALL_VERSION" so servers without the mod aren't flagged
-  as incompatible.
+- No Conflict now needs Camafy on the client. The option `defaultHoldBehavior` is now called `defaultTapBehavior`.
+
+### Fixed
+- One press no longer runs an action twice. Keybinds that share a key with sneak or jump work again. New option: `ignoredConflictBehavior`.
 
 ## [0.0.1]
 
